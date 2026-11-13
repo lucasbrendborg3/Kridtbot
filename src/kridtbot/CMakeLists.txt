@@ -82,9 +82,23 @@ if(BUILD_TESTING)
 endif()
 
 
+# depthai_ros_driver takes the NN blob only from the json's "model" block (zoo "path" = model_name is
+# the blob's absolute path) and json files get no launch substitutions. So the path is filled in at
+# build time from this machine's install prefix; every clone gets a path that is right for itself.
+# The weed detector blob (see models/README.md). Changing the model: put the new blob in models/, update
+# this name, the input size in config/nn/weeds_yolo11n.json.in and the preview size in config/camera_nn.yaml.
+set(WEEDS_BLOB_NAME "weeds_yolo11n_640_openvino_2022.1_5shave.blob")
+set(WEEDS_BLOB_PATH "${CMAKE_INSTALL_PREFIX}/share/${PROJECT_NAME}/models/${WEEDS_BLOB_NAME}")
+set(BLOB_PATH ${WEEDS_BLOB_PATH})
+configure_file(config/nn/weeds_yolo11n.json.in ${CMAKE_CURRENT_BINARY_DIR}/weeds_yolo11n.json @ONLY)
+install(FILES ${CMAKE_CURRENT_BINARY_DIR}/weeds_yolo11n.json
+  DESTINATION share/${PROJECT_NAME}/config/nn
+)
+
 install(
-  DIRECTORY config description launch worlds meshes nodes
+  DIRECTORY config description launch worlds meshes nodes models
   DESTINATION share/${PROJECT_NAME}
+  PATTERN "*.in" EXCLUDE
 )
 
 

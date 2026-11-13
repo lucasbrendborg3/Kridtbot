@@ -1,0 +1,24 @@
+# OAK-D S2 with the weed detector (YOLO11n, 47 OPPD weed classes, 640x640), used by camera_nn.launch.py.
+# Tested on the camera: ~6 detections/s with spatial (XYZ) output.
+# Paths below use the find-pkg-share substitution (the driver's params_file allows substitutions), so
+# nothing is machine specific. Don't write a substitution in a comment: it is evaluated there too.
+/oak:
+  ros__parameters:
+    camera:
+      i_pipeline_type: RGBD      # colour + stereo depth
+      i_nn_type: spatial         # YOLO on the colour camera; each detection also gets an XYZ position from depth
+    rgb:
+      # The colour preview is fed to the network directly (nn.i_disable_resize), so it must be exactly the
+      # blob's input size. The driver's own resize step refuses inputs this large.
+      i_preview_width: 640
+      i_preview_height: 640
+      # Full 1920x1080 from the ISP (by default it scales 1080P down to 1280x720, which is too small for
+      # previews over 720 px). The square preview is a centre crop (i_keep_preview_aspect_ratio).
+      i_resolution: 1080P
+      i_set_isp_scale: false
+    nn:
+      i_disable_resize: true     # see rgb above
+      # Config in depthai_ros_driver format (labels, 47 classes, anchor-free YOLO, thresholds). Built from
+      # config/nn/weeds_yolo11n.json.in, which gets the blob's absolute path filled in by CMake.
+      i_nn_config_path: $(find-pkg-share kridtbot)/config/nn/weeds_yolo11n.json
+      i_enable_passthrough: true # also publish the 640x640 frame the network saw (to overlay the boxes)

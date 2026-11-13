@@ -42,6 +42,7 @@ Third-party, unmodified sensor / SLAM stack: `livox_ros_driver2` + `Livox-SDK2` 
 - `launch/launch_kridtbot.launch.py`: main rover bring-up (robot_state_publisher via `rsp.launch.py`, ros2_control_node, spawners, joystick, twist_mux, twist_stamper). `use_mec_or_diff` is hard-coded to `'diff'` at the top.
 - `nodes/`: C++ helper nodes. `linear_position_pub` (joystick height/tilt), `SwitchController` (L1 toggles joystick height control vs. suspension_controller).
 - `scripts/calibrate_suspension.py`: installed as `ros2 run kridtbot calibrate_suspension`.
+- `launch/camera_nn.launch.py` + `config/camera_nn.yaml`: standalone test of the weed detector (YOLO11n, 47 OPPD classes) on the arm's OAK-D S2. The blob goes in `models/` (see `models/README.md`); `config/nn/weeds_yolo11n.json.in` gets its absolute path from CMake, because depthai_ros_driver only takes it from the JSON (`"zoo": "path"`). YOLO11 at 832 px does not fit the camera chip's memory, so the blob is exported at 640.
 - `launch discarded/`: old launch files, not installed or used.
 
 ## Hardware
