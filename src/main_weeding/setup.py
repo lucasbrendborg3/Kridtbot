@@ -14,11 +14,12 @@ setup(
     zip_safe=True,
     maintainer='gunnar',
     maintainer_email='lucas@brendborg.dk',
-    description='Stop-and-go weeding mission for kridtbot',
+    description='Look-ahead weeding mission for kridtbot',
     license='TODO',
     entry_points={
         'console_scripts': [
             'mission = main_weeding.mission:main',
+            'green_spotter = main_weeding.green_spotter:main',
         ],
     },
 )

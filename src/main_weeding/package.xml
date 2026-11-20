@@ -3,7 +3,7 @@
 <package format="3">
   <name>main_weeding</name>
   <version>0.0.1</version>
-  <description>Stop-and-go weeding mission: drive a fixed distance, stop, run one RemoveWeed arm cycle, repeat.</description>
+  <description>Look-ahead weeding mission: arm looks ahead, drive until green is spotted, stop, run one RemoveWeed arm cycle, repeat.</description>
   <maintainer email="lucas@brendborg.dk">gunnar</maintainer>
   <license>TODO</license>
 
@@ -11,6 +11,12 @@
   <exec_depend>geometry_msgs</exec_depend>
   <exec_depend>nav_msgs</exec_depend>
   <exec_depend>robot_arm_interfaces</exec_depend>
+  <exec_depend>robot_arm_control</exec_depend>
+  <exec_depend>sensor_msgs</exec_depend>
+  <exec_depend>std_msgs</exec_depend>
+  <exec_depend>cv_bridge</exec_depend>
+  <exec_depend>python3-opencv</exec_depend>
+  <exec_depend>python3-numpy</exec_depend>
 
   <export>
     <build_type>ament_python</build_type>
