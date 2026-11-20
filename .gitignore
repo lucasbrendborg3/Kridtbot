@@ -19,3 +19,4 @@ __pycache__/
 /*.posegraph
 /*.data
 /*.pgm
+/.venv/
