@@ -436,6 +436,14 @@ namespace myactuator_rmd_hardware {
       }
     }
     std::size_t consecutive_failures {0};
+    // Single failed reads ("Could not read CAN frame: Resource temporarily unavailable") happen
+    // every few seconds on a healthy bus and recover on the next cycle. Logging each one (plus its
+    // "Recovered") flooded the terminal, so short failures are only counted and summarised once a
+    // minute; a failure lasting kPersistentFailures cycles in a row is still warned about at once.
+    constexpr std::size_t kPersistentFailures {10};
+    constexpr auto kSummaryPeriod {std::chrono::seconds(60)};
+    std::size_t transient_failures {0};
+    auto last_summary {std::chrono::steady_clock::now()};
     while (!stop_async_thread_) {
       auto const now {std::chrono::steady_clock::now()};
       auto const wakeup_time {now + cycle_time};
@@ -466,16 +474,29 @@ namespace myactuator_rmd_hardware {
         async_velocity_state_.store(degToRad(velocity_state));
         async_effort_state_.store(currentToTorque(current_state, torque_constant_));
 
-        if (consecutive_failures > 0) {
+        if (consecutive_failures >= kPersistentFailures) {
           RCLCPP_INFO(getLogger(), "Recovered after %zu failed communication cycle(s).", consecutive_failures);
-          consecutive_failures = 0;
+        } else if (consecutive_failures > 0) {
+          transient_failures += consecutive_failures;
         }
+        consecutive_failures = 0;
       } catch (std::runtime_error const& e) {
         ++consecutive_failures;
-        // Log the first failure immediately, then only occasionally to avoid spamming at cycle rate.
-        if (consecutive_failures == 1 || consecutive_failures % 250 == 0) {
+        // Warn once the failure has lasted kPersistentFailures cycles, then only occasionally to
+        // avoid spamming at cycle rate.
+        if (consecutive_failures == kPersistentFailures || consecutive_failures % 250 == 0) {
           RCLCPP_WARN(getLogger(), "Communication cycle failed (%zu consecutive): %s", consecutive_failures, e.what());
         }
+      }
+
+      if (now - last_summary >= kSummaryPeriod) {
+        if (transient_failures > 0) {
+          RCLCPP_INFO(getLogger(), "%zu short communication failure(s) in the last %lld s (each recovered within %zu cycles).",
+                      transient_failures, static_cast<long long>(std::chrono::duration_cast<std::chrono::seconds>(now - last_summary).count()),
+                      kPersistentFailures - 1);
+          transient_failures = 0;
+        }
+        last_summary = now;
       }
 
       std::this_thread::sleep_until(wakeup_time);
