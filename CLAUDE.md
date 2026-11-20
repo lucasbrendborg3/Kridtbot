@@ -130,7 +130,7 @@ Findings worth keeping:
 - On the camera (RVC2): the 832 blob crashes (`'softMaxNClasses' 'CMX memory is not enough!'`, also with 8 or 10 shaves); the 640 blob runs at only ~1.5 detections/s. depthai-ros 2.12.2 takes the blob path only from the JSON, and inputs over 640 need `nn.i_disable_resize: true`, the preview at the network size and `rgb.i_set_isp_scale: false`.
 - On this PC (i9-11900H, CPU only for OpenVINO), Ultralytics pipeline at 832: ~40 FPS with one camera, ~19 per camera with two. The node runs at its 10/s cap.
 - `~/kridtbot_ws/.venv` (git- and colcon-ignored, `--system-site-packages`) holds torch, ultralytics, openvino, pinned to `numpy<2` + `opencv-python<4.11`: numpy 2 broke ROS `cv_bridge` (`KeyError: 16`). Don't let a `pip install` upgrade numpy again.
-- `src/kridtbot/models/weeds_yolo11n_640_openvino_2022.1_5shave.blob` is copied in but not committed; `config/camera_nn.yaml` still says "~6 detections/s" (that was the YOLOv8s stand-in; this model does ~1.5/s).
+- `src/kridtbot/models/weeds_yolo11n_640_openvino_2022.1_5shave.blob` is committed; `config/camera_nn.yaml` still says "~6 detections/s" (that was the YOLOv8s stand-in; this model does ~1.5/s).
 
 ## Conventions and gotchas
 
@@ -150,7 +150,7 @@ Findings worth keeping:
 2. Check the odometry distance with a tape measure (~12% short?).
 3. Confirm the look pose really looks in front of the rover; set `look_x` / `look_y` if not.
 4. Arm home/rest pose at the end of a mission (none exists; needs the joint values of the folded pose and a decision: only at the end, or also before each drive).
-5. Commit kridtbot (main_weeding, main.launch.py, myactuator logging, CLAUDE.md) and robot_arm_ws (after telling Benjamin); decide on the 640 blob.
+5. Everything is committed locally (2026-11-20), **not pushed**: kridtbot on branch `weeding-mission` (merge into `main` when tested), robot_arm_ws on `action-server` (two commits, authored lucasbrendborg3; tell Benjamin before pushing). The task controller's CSV logs (`weed_locations_base_frame_*.csv`) were left out.
 6. Second (look-ahead) OAK-D: not connected yet. Pin each camera by MXID (`camera.i_mx_id`) once it is.
 
 Other loose ends: `~/ros_ws_git_backup/` (old package .git dirs and a copy of the maps, about 650 MB) can be deleted once the GitHub repo is confirmed good.
