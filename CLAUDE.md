@@ -107,7 +107,7 @@ Testing without motors (dry run): use an isolated domain so nothing reaches the 
 
 ## The arm (robot_arm_ws)
 
-`~/robot_arm_ws` is a separate git repo, mostly Benjamin-Hedeby's (no CLAUDE.md there): **tell him before pushing** changes to it. `main.launch.py` includes its `robot_arm_description/arm_bringup.launch.py`, which starts the OAK-D driver, the detector chain, the task controller (`/arm/remove_weed` action, `task_controllerV2.py`) and `live_ik_streamer`.
+`~/robot_arm_ws` is a separate git repo, mostly Benjamin-Hedeby's (see its own CLAUDE.md): **tell him before pushing** changes to it. `main.launch.py` includes its `robot_arm_description/arm_bringup.launch.py`, which starts the OAK-D driver, the detector chain, the task controller (`/arm/remove_weed` action, `task_controllerV2.py`) and `live_ik_streamer`.
 
 - `detector:=hsv` (default): `orange_detections` (despite the name it filters **green**) -> `detections_republish_orange` -> `/arm/weed_location_cam_frame`. x/y from the camera, z = ToF - 0.019 m, +-0.3 m x/y outlier filter. Overlay image `/arm/orange_tracker/detection_overlay` (what the camera view shows).
 - `detector:=yolo`: the weed network on this PC (`spatial_detector/yolo_detector.py`) -> `detections_republish` -> same topic. Not reliable enough in practice (2026-11-20), kept as an option; see "Weed network".
@@ -150,7 +150,7 @@ Findings worth keeping:
 2. Check the odometry distance with a tape measure (~12% short?).
 3. Confirm the look pose really looks in front of the rover; set `look_x` / `look_y` if not.
 4. Arm home/rest pose at the end of a mission (none exists; needs the joint values of the folded pose and a decision: only at the end, or also before each drive).
-5. Everything is committed locally (2026-11-20), **not pushed**: kridtbot on branch `weeding-mission` (merge into `main` when tested), robot_arm_ws on `action-server` (two commits, authored lucasbrendborg3; tell Benjamin before pushing). The task controller's CSV logs (`weed_locations_base_frame_*.csv`) were left out.
+5. Pushed 2026-11-27: kridtbot `main` and `weeding-mission` (merge `weeding-mission` into `main` when the mission is tested), robot_arm_ws `action-server`. The task controller's CSV logs (`weed_locations_base_frame_*.csv`) are left out on purpose. robot_arm_ws now has its own CLAUDE.md.
 6. Second (look-ahead) OAK-D: not connected yet. Pin each camera by MXID (`camera.i_mx_id`) once it is.
 
 Other loose ends: `~/ros_ws_git_backup/` (old package .git dirs and a copy of the maps, about 650 MB) can be deleted once the GitHub repo is confirmed good.
